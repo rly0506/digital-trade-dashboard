@@ -1,0 +1,41 @@
+# ----- Python -----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ----- Virtual envs -----
+.venv/
+venv/
+env/
+
+# ----- IDE / editor -----
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# ----- Local secrets -----
+.github_token
+.streamlit/secrets.toml
+*.env
+.env
+
+# ----- Data cache (re-generated on first run) -----
+data/cache/*.parquet
+data/raw/*
+
+# ----- PDFs / PPTs (regenerable; keep source .md instead) -----
+delivery/*.pdf
+delivery/*.pptx
+delivery/qr_dashboard.png
+
+# Keep all source markdown & images
+!delivery/*.md
+!delivery/diagrams/*.png
+!delivery/screenshots/*.png
