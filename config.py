@@ -5,6 +5,7 @@ ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
 RAW_DIR = DATA_DIR / "raw"
 CACHE_DIR = DATA_DIR / "cache"
+SEED_DIR = DATA_DIR / "seed"
 SAMPLE_DIR = DATA_DIR / "sample"
 for _d in (RAW_DIR, CACHE_DIR, SAMPLE_DIR):
     _d.mkdir(parents=True, exist_ok=True)

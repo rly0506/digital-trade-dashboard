@@ -9,7 +9,7 @@ from typing import Iterable
 import pandas as pd
 import wbgapi as wb
 
-from config import CACHE_DIR, COUNTRY_NAMES_CN, FOCUS_COUNTRIES, G20_COUNTRIES, WB_INDICATORS
+from config import CACHE_DIR, COUNTRY_NAMES_CN, FOCUS_COUNTRIES, G20_COUNTRIES, SEED_DIR, WB_INDICATORS
 
 log = logging.getLogger(__name__)
 
@@ -62,10 +62,19 @@ def fetch_indicator(indicator: str, countries: Iterable[str] | None = None,
         return df, _meta(df, cache, status="live", **meta_base)
     except Exception as exc:
         last_error = exc
-        log.warning("World Bank fetch failed for %s: %s — using sample.", indicator, exc)
+        log.warning("World Bank fetch failed for %s: %s — trying seed fallback.", indicator, exc)
+        # Seed file uses underscored indicator name (e.g. wb_BX_GSR_CCIS_ZS.parquet)
+        seed = SEED_DIR / f"wb_{indicator.replace('.', '_')}.parquet"
+        if seed.exists():
+            try:
+                df = pd.read_parquet(seed)
+                return df, _meta(df, seed, status="seed",
+                                 error_reason=str(last_error)[:200], **meta_base)
+            except Exception as e2:
+                log.warning("seed read failed: %s", e2)
         df = _sample(indicator)
         return df, _meta(df, None, status="sample",
-                         error_reason=str(last_error), **meta_base)
+                         error_reason=str(last_error)[:200], **meta_base)
 
 
 def _meta(df: pd.DataFrame, cache_path, *, status: str,

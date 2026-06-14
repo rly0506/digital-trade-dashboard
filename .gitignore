@@ -26,9 +26,10 @@ env/
 *.env
 .env
 
-# ----- Data cache (re-generated on first run) -----
+# ----- Data cache (re-generated on first run; seed/ is bundled fallback) -----
 data/cache/*.parquet
 data/raw/*
+!data/seed/*.parquet
 
 # ----- PDFs / PPTs (regenerable; keep source .md instead) -----
 delivery/*.pdf

@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
-from config import CACHE_DIR
+from config import CACHE_DIR, SEED_DIR
 
 log = logging.getLogger(__name__)
 
@@ -27,6 +27,7 @@ def fetch_china_trade_monthly() -> tuple[pd.DataFrame, dict]:
         except Exception:
             cache.unlink(missing_ok=True)
 
+    error_reason: str | None = None
     try:
         import akshare as ak
         raw = ak.macro_china_hgjck()
@@ -34,10 +35,20 @@ def fetch_china_trade_monthly() -> tuple[pd.DataFrame, dict]:
         if not df.empty:
             df.to_parquet(cache, index=False)
             return df, _meta(df, cache, status="live")
-        return df, _meta(df, None, status="no_data")
+        error_reason = "akshare returned empty data"
     except Exception as exc:
-        log.warning("akshare hgjck failed: %s — using sample.", exc)
-        error_reason = str(exc)
+        log.warning("akshare hgjck failed: %s — trying seed fallback.", exc)
+        error_reason = f"{type(exc).__name__}: {exc}"[:200]
+
+    # Prefer the bundled seed parquet (real historical data) over random sample.
+    seed = SEED_DIR / "china_trade_monthly.parquet"
+    if seed.exists():
+        try:
+            df = pd.read_parquet(seed)
+            return df, _meta(df, seed, status="seed",
+                             error_reason=error_reason)
+        except Exception as exc:
+            log.warning("seed parquet read failed: %s", exc)
 
     df = _sample()
     return df, _meta(df, None, status="sample", error_reason=error_reason)

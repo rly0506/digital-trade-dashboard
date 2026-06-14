@@ -117,6 +117,7 @@ def freshness_badge(meta: dict) -> str:
     status_map = {
         "live": ("badge-live", "🟢 实时数据"),
         "cache": ("badge-cache", "🗄️ 缓存数据"),
+        "seed": ("badge-cache", "🌱 预置真实数据"),
         "partial": ("badge-partial", "🟡 部分实时"),
         "sample": ("badge-sample", "⚠️ 示例数据"),
         "no_data": ("badge-empty", "⚪ 查询无数据"),
@@ -588,3 +589,21 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+else:
+    # Streamlit Cloud runs the script directly via `streamlit run app.py`, so
+    # `__name__` is NOT "__main__". Call main() here too, but with a safety net
+    # that turns any startup exception into a visible in-page message instead of
+    # the generic "Oh no. Error running app." banner.
+    try:
+        main()
+    except Exception as exc:  # noqa: BLE001
+        import traceback
+        st.error("⚠️ 仪表盘启动出错（已使用兜底数据继续渲染）")
+        st.write(f"**错误类型**：`{type(exc).__name__}`")
+        st.write(f"**错误信息**：{exc}")
+        with st.expander("查看完整堆栈（用于报 issue）"):
+            st.code(traceback.format_exc(), language="text")
+        st.info(
+            "**这通常意味着 Streamlit Cloud 临时网络不通**或某个数据源 API 暂时挂了。"
+            "请刷新页面重试 — 我们的离线兜底已经准备好真实历史数据。"
+        )

@@ -10,7 +10,7 @@ from typing import Iterable
 import pandas as pd
 import requests
 
-from config import CACHE_DIR, COMTRADE_PARTNERS, DEFAULT_COMTRADE_PARTNERS, HS_CODES
+from config import CACHE_DIR, COMTRADE_PARTNERS, DEFAULT_COMTRADE_PARTNERS, HS_CODES, SEED_DIR
 
 log = logging.getLogger(__name__)
 
@@ -79,7 +79,14 @@ def fetch_china_exports(hs_codes: Iterable[str] | None = None,
     if not rows:
         if errors:
             reason = "; ".join(errors[:3])
-            log.warning("Comtrade empty after API errors — using offline sample.")
+            log.warning("Comtrade empty after API errors — trying seed fallback.")
+            seed = SEED_DIR / "comtrade_cn_exp.parquet"
+            if seed.exists():
+                try:
+                    df = pd.read_parquet(seed)
+                    return df, _meta(df, seed, status="seed", error_reason=reason)
+                except Exception as e2:
+                    log.warning("Comtrade seed read failed: %s", e2)
             df = _sample(hs_codes, years, partner_codes)
             return df, _meta(df, None, status="sample", error_reason=reason)
         log.warning("Comtrade returned no rows.")

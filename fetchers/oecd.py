@@ -15,7 +15,7 @@ from typing import Iterable
 import pandas as pd
 import requests
 
-from config import CACHE_DIR, COUNTRY_NAMES_CN, FOCUS_COUNTRIES
+from config import CACHE_DIR, COUNTRY_NAMES_CN, FOCUS_COUNTRIES, SEED_DIR
 
 log = logging.getLogger(__name__)
 
@@ -67,6 +67,16 @@ def fetch_digital_trade(start: int = 2018) -> tuple[pd.DataFrame, dict]:
         error_reason = str(exc)
         log.warning("OECD digital trade fetch failed: %s", exc)
 
+    # Seed fallback before random sample.
+    seed = SEED_DIR / "oecd_digital_trade_2018.parquet"
+    if seed.exists():
+        try:
+            df = pd.read_parquet(seed)
+            return df, _meta(df, seed, SOURCE_DIGITAL, status="seed",
+                             error_reason=error_reason)
+        except Exception as e2:
+            log.warning("OECD digital seed read failed: %s", e2)
+
     df = _sample_digital()
     return df, _meta(df, None, SOURCE_DIGITAL, status="sample",
                      error_reason=error_reason)
@@ -105,6 +115,15 @@ def fetch_services_bilateral(countries: Iterable[str] | None = None,
     except Exception as exc:
         error_reason = str(exc)
         log.warning("OECD BATIS fetch failed: %s", exc)
+
+    seed = SEED_DIR / "oecd_batis_2015.parquet"
+    if seed.exists():
+        try:
+            df = pd.read_parquet(seed)
+            return df, _meta(df, seed, SOURCE_BATIS, status="seed",
+                             error_reason=error_reason)
+        except Exception as e2:
+            log.warning("OECD BATIS seed read failed: %s", e2)
 
     df = _sample_batis()
     return df, _meta(df, None, SOURCE_BATIS, status="sample",

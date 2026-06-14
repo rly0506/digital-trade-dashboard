@@ -93,6 +93,7 @@ def render_status_table(metas: list[dict], cache_dir: Path) -> None:
     status_labels = {
         "live": "🟢 实时",
         "cache": "🗄️ 缓存",
+        "seed": "🌱 预置真实数据",
         "partial": "🟡 部分实时",
         "sample": "⚠️ 离线样本",
         "no_data": "⚪ 无数据",
